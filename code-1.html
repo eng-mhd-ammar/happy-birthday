@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Animation</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:
+      radial-gradient(circle at top,#1a1a40,#090915 70%);
+      font-family: Arial, sans-serif;
+    }
+
+    .container{
+      position:relative;
+      z-index:2;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+
+    .letter{
+      font-size: clamp(40px,8vw,100px);
+      font-weight:900;
+      color:white;
+      opacity:0;
+      transform:
+      translateY(120px)
+      rotate(20deg)
+      scale(0.5);
+
+      animation:
+      reveal 0.8s forwards,
+      glow 2s infinite alternate;
+
+      text-shadow:
+      0 0 10px #ff4da6,
+      0 0 20px #ff4da6,
+      0 0 40px #ff1a75,
+      0 0 80px #ff1a75;
+    }
+
+    @keyframes reveal{
+      to{
+        opacity:1;
+        transform:
+        translateY(0)
+        rotate(0)
+        scale(1);
+      }
+    }
+
+    @keyframes glow{
+      from{
+        filter:hue-rotate(0deg);
+      }
+      to{
+        filter:hue-rotate(40deg);
+      }
+    }
+
+    .particle{
+      position:absolute;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      animation: float linear infinite;
+      opacity:0.8;
+    }
+
+    @keyframes float{
+      from{
+        transform:translateY(100vh) scale(0);
+      }
+      to{
+        transform:translateY(-120vh) scale(1.5);
+      }
+    }
+
+    .bg-light{
+      position:absolute;
+      width:500px;
+      height:500px;
+      background:#ff0080;
+      border-radius:50%;
+      filter:blur(120px);
+      opacity:0.25;
+      animation:pulse 4s infinite alternate;
+    }
+
+    @keyframes pulse{
+      from{
+        transform:scale(1);
+      }
+      to{
+        transform:scale(1.3);
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="bg-light"></div>
+
+  <div class="container" id="text"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name") || "";
+
+    const message = capitalizeWords(`Happy Birthday ${name}`);
+
+    const container = document.getElementById("text");
+
+    [...message].forEach((char,index)=>{
+      const span = document.createElement("span");
+      span.className = "letter";
+      span.innerHTML = char === " " ? "&nbsp;" : char;
+      span.style.animationDelay = `${index * 0.12}s`;
+      container.appendChild(span);
+    });
+
+    for(let i=0;i<80;i++){
+      const p = document.createElement("div");
+      p.classList.add("particle");
+
+      p.style.left = Math.random()*100 + "vw";
+      p.style.animationDuration = (4 + Math.random()*6) + "s";
+      p.style.animationDelay = Math.random()*5 + "s";
+
+      p.style.background = `
+        hsl(${Math.random()*360},
+        100%,
+        60%)
+      `;
+
+      document.body.appendChild(p);
+    }
+    
+    function capitalizeWords(text) {
+      return text
+        .split(' ')
+        .map(word =>
+          word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join(' ');
+    }
+  </script>
+
+</body>
+</html>
